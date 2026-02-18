@@ -81,6 +81,8 @@ app.innerHTML = `
       <div>
         <h2>出力</h2>
         <canvas id="resultCanvas"></canvas>
+        <p class="hint">スマートフォンでは下の画像を長押しで保存できます</p>
+        <img id="resultImage" alt="変換結果画像" />
       </div>
     </section>
   </main>
@@ -98,6 +100,7 @@ const downloadButton = document.querySelector<HTMLButtonElement>('#downloadButto
 const errorMessage = document.querySelector<HTMLParagraphElement>('#errorMessage')
 const sourceCanvas = document.querySelector<HTMLCanvasElement>('#sourceCanvas')
 const resultCanvas = document.querySelector<HTMLCanvasElement>('#resultCanvas')
+const resultImage = document.querySelector<HTMLImageElement>('#resultImage')
 
 if (
   !fileInput ||
@@ -111,7 +114,8 @@ if (
   !downloadButton ||
   !errorMessage ||
   !sourceCanvas ||
-  !resultCanvas
+  !resultCanvas ||
+  !resultImage
 ) {
   throw new Error('Required UI elements are missing')
 }
@@ -542,6 +546,11 @@ const renderOutput = () => {
   const imageData = resultCtx.getImageData(0, 0, size.width, size.height)
   const dithered = applyAtkinsonDithering(imageData, palette)
   resultCtx.putImageData(dithered, 0, 0)
+
+  const pngDataUrl = resultCanvas.toDataURL('image/png')
+  resultImage.src = pngDataUrl
+  resultImage.classList.add('ready')
+
   resultReady = true
   downloadButton.disabled = false
 }
@@ -563,6 +572,8 @@ fileInput.addEventListener('change', async () => {
   const file = fileInput.files?.[0]
   resultReady = false
   downloadButton.disabled = true
+  resultImage.src = ''
+  resultImage.classList.remove('ready')
 
   if (!file) {
     sourceImage = null
@@ -716,7 +727,7 @@ downloadButton.addEventListener('click', () => {
   const target = getSelectedTargetSize()
   const mode = getSelectedColorMode()
   const link = document.createElement('a')
-  link.href = resultCanvas.toDataURL('image/png')
+  link.href = resultImage.src || resultCanvas.toDataURL('image/png')
   link.download = `ezsign-${target}-${mode}.png`
   link.click()
 })

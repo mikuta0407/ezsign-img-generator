@@ -40,6 +40,12 @@ h2 {
   font-size: 1rem;
 }
 
+.hint {
+  margin: 8px 0 6px;
+  color: #4b5563;
+  font-size: 0.85rem;
+}
+
 .panel {
   background: #ffffff;
   border: 1px solid #d1d5db;
@@ -131,4 +137,19 @@ canvas {
 
 #sourceCanvas {
   cursor: crosshair;
+}
+
+#resultImage {
+  display: none;
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #f9fafb;
+  image-rendering: pixelated;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#resultImage.ready {
+  display: block;
 }
